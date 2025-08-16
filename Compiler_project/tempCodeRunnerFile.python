@@ -1,0 +1,52 @@
+import tkinter as tk
+from tkinter import messagebox, scrolledtext
+import subprocess
+import os
+
+# Compiled backend executable (update if needed)
+EXECUTABLE_PATH = './main'  # Assuming main.c is compiled to 'main'
+
+def run_dsl():
+    dsl_code = input_area.get("1.0", tk.END).strip()
+    
+    if not dsl_code:
+        messagebox.showerror("Error", "Please enter a DSL command.")
+        return
+
+    try:
+        # Run the compiled C program and pass DSL input via stdin
+        process = subprocess.Popen(
+            [EXECUTABLE_PATH],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True
+        )
+        stdout, stderr = process.communicate(input=dsl_code)
+
+        if stderr:
+            output_area.delete("1.0", tk.END)
+            output_area.insert(tk.END, f"Error:\n{stderr}")
+        else:
+            output_area.delete("1.0", tk.END)
+            output_area.insert(tk.END, stdout)
+
+    except FileNotFoundError:
+        messagebox.showerror("Executable Not Found", f"Couldn't find: {EXECUTABLE_PATH}")
+
+# GUI setup
+root = tk.Tk()
+root.title("DSL GUI - ML & Stats Compiler")
+
+tk.Label(root, text="Enter DSL Commands:").pack()
+input_area = scrolledtext.ScrolledText(root, height=10, width=80)
+input_area.pack(padx=10, pady=5)
+
+run_button = tk.Button(root, text="Run DSL", command=run_dsl)
+run_button.pack(pady=5)
+
+tk.Label(root, text="Output:").pack()
+output_area = scrolledtext.ScrolledText(root, height=15, width=80)
+output_area.pack(padx=10, pady=5)
+
+root.mainloop()
